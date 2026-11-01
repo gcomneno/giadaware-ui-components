@@ -1,0 +1,168 @@
+# Generic Markdown rendering and plain projection
+
+## Status and scope
+
+**Status:** Phase 1 documentation contract supporting Atelier-Kit
+[#374](https://github.com/gcomneno/atelier-kit/issues/374). Ownership and safety
+constraints below govern later work. Parser choice, profile details and public
+API shapes are proposals requiring verification. This document introduces no
+component, helper, export, dependency, artifact or consumer migration.
+
+The inspected package exposes its public components through
+`giadaware-ui-components` and explicit CSS through
+`giadaware-ui-components/styles.css`. No Markdown API or `/markdown` package
+export exists in this baseline. Internal visitor and Studio groupings do not
+create public subpaths. The historical first two-component trial does not
+describe the full current component set.
+
+## Responsibility and dependency direction
+
+Giada UI owns safe generic Markdown rendering and the corresponding plain-text
+projection. Both must follow one bounded syntax and security profile and work
+without knowledge of a consumer application.
+
+Consumers own content schemas, format resolution, field eligibility, editing,
+validation orchestration, persistence, localization, routes, themes, feeds,
+metadata and application integration. In particular, Atelier-Kit owns News
+`body_format`, creation defaults, legacy compatibility and Studio. The package
+must not import News records, YAML schemas, Atelier Mark rules, SvelteKit,
+`$app/*`, consumer contexts, server runtime or deployment code.
+
+This admits a generic format responsibility; it does not extract Atelier-Kit's
+`EditorialText`, `MarkedTextField` or `BookReading`. Giada UI does not implement
+Atelier Mark or detect which format a consumer intended. The caller passes
+Markdown source only after resolving its own field contract.
+
+The consumer-side contract is documented in Atelier-Kit's
+[News body contract](https://github.com/gcomneno/atelier-kit/blob/main/docs/architecture/news-markdown-contract.md).
+The link identifies the companion document, not a claim that implementation
+or documentation has already merged.
+
+## Proposed profile and engine
+
+A bounded **CommonMark profile** is proposed. The initial useful target is:
+
+- strong/emphasis, including supported combined/nested emphasis;
+- inline code and links;
+- paragraphs and explicit line-break behavior;
+- headings, ordered/unordered lists and blockquotes;
+- fenced/indented code blocks and thematic breaks.
+
+This is a proposed profile, not a completed conformance decision. Verify the
+exact CommonMark baseline, rule set, soft/hard break behavior, heading semantics,
+URL handling and plain projection against fixtures before finalizing it. GFM
+extensions, tables, task lists, footnotes, automatic heading IDs, syntax
+highlighting and automatic linkification are not implicitly admitted. Image
+support and resource-loading policy also need explicit review; listing links
+does not authorize arbitrary external resources.
+
+`markdown-it` is a **proposed dependency**, not an installed or selected engine.
+Later evaluation must verify current primary documentation, maintenance and
+security status, license, supported Node/browser toolchains, module/type
+exports, dependency and bundle costs, SSR behavior and the ability to enforce
+the same profile for rendering and projection. Record the selected version and
+options only with evidence. No dependency or lockfile changes belong to this
+phase.
+
+## Non-overridable security boundary
+
+The generic implementation must enforce all of the following:
+
+- Raw HTML is not executed. Source text, code and HTML-like input remain
+  escaped safe content; code-fence info strings cannot inject attributes.
+- Link/resource destinations pass a package-owned safe URL policy. Executable
+  schemes such as `javascript:`, `vbscript:` and unsafe `data:` payloads cannot
+  become active output. Encodings, entities, whitespace/control characters and
+  case variations require denial-path coverage. Exact admitted protocols and
+  relative/fragment URL behavior must be documented before implementation
+  acceptance.
+- MDX, scripts, event handlers, arbitrary HTML/CSS and executable embeds are
+  outside the feature. The API does not admit arbitrary parser plugins or
+  consumer callbacks that emit unchecked HTML.
+- Presentation hooks may control documented classes/tokens, layout or neutral
+  rendering options only within the safe output contract. They cannot enable
+  forbidden syntax, override URL validation, disable escaping or substitute
+  unsafe raw output. Their final shape remains proposed.
+- Rendering and projection make no hidden network requests, collect no data
+  and do not consult application storage or global mutable consumer state.
+
+Choosing a well-known parser is not itself evidence that these requirements
+are met. Safety belongs to Giada UI and cannot be delegated to consumer CSS or
+to a later output check.
+
+## Source and plain projection
+
+Receive and retain the supplied source string without destructive whitespace
+normalization. Do not trim indentation, trailing spaces, blank lines or code
+content before parsing. Consumers must preserve Markdown source through their
+own load/edit/save cycle; Giada UI does not persist or convert it.
+
+Plain projection is a first-class generic operation for Node and browser
+consumers. It must derive readable text from the same parsed profile, rather
+than regex stripping or scraping DOM/HTML. Specify and test separators between
+blocks, list items and line breaks, link labels, code text, entities, Unicode,
+disabled constructs and unsafe destinations. Formatting delimiters must not
+leak into ordinary readable output or cause words to be accidentally joined.
+
+Projection may normalize spacing for readable summaries without altering the
+source. It returns text, not pre-escaped XML/JSON/HTML. Consumers still own
+truncation, excerpt selection and escaping for the final output context.
+
+## Proposed public surface
+
+| Surface | Proposal | Required evidence before adoption |
+| --- | --- | --- |
+| Component | Export a generic Markdown renderer from the existing package root | Typed neutral API, safe output, SSR/hydration/a11y and graph/bundle checks |
+| Node helpers | Add helper-only `giadaware-ui-components/markdown` | Direct Node import, runtime/types resolution, no component/CSS/browser graph |
+| Styles | Follow explicit CSS and documented neutral hook conventions | No automatic global theme, external assets or consumer-token dependencies |
+
+All Markdown exports above are **PROPOSED**, not implemented or finalized.
+Component/helper names, signatures, export conditions, internal paths and CSS
+hooks are deliberately not fixed here. Existing package exports remain the
+current public contract. The helper-only subpath would be an explicit,
+separately reviewed addition, not permission to expose internal visitor/Studio
+barrels. It must support feeds and other Node consumers without loading
+Svelte component source, browser APIs, CSS or unrelated UI families.
+
+## Packaging and separate adoption
+
+Follow the current [release/versioning policy](release-versioning-policy.md)
+and [consumption rules](../git-dependency-consumption.md). Registry publication
+remains blocked by `private: true` and the existing publication guards.
+
+Package implementation and downstream adoption are separate changes. For a
+new packed artifact, record its exact source commit, filename/path, checksum,
+allowlisted contents and validation evidence. Never overwrite an existing
+pinned tarball or reuse its identity for changed bytes. Verify the new artifact
+in a clean consumer before a separate downstream dependency/lockfile update;
+keep the previous immutable artifact available for rollback. Source-tree
+aliases, a workspace, `npm link` or a successful source import are insufficient
+packed-artifact evidence.
+
+Atelier-Kit must separately integrate format resolution, validation, editor and
+preview, source-preserving writes, public rendering and plain consumers. New
+standard News records will explicitly persist `body_format: markdown`;
+absence permanently means legacy Atelier Mark, explicit `atelier-mark` stays
+legacy, and unknown explicit values are errors. Those are consumer rules,
+not package defaults. No inference, conversion or automatic existing-content
+migration follows from installing Giada UI. News title/excerpt and BookReading
+remain unchanged. Existing Club content requires its own explicit adoption and
+verification; package availability alone does not fix the reported page.
+
+## Future verification gates
+
+These requirements are pending work, not completed results:
+
+1. Confirm the parser/profile/dependency decision and public API against
+   primary documentation and executable syntax, whitespace and security cases.
+2. Verify component semantics, responsive presentation, accessibility,
+   deterministic SSR and hydration, including attempted presentation-hook
+   bypasses and hostile source/URLs.
+3. Verify plain projection parity and direct Node helper imports from the real
+   packed artifact, including runtime/types exports and dependency isolation.
+4. Extend manifest/entry-graph/packed-consumer checks explicitly for any approved
+   export addition, retaining one compatible Svelte runtime and publication
+   refusal. Run the package's canonical validation for implementation changes.
+5. Produce a distinct immutable artifact, then separately verify downstream
+   integration, legacy compatibility and rollback. Consumer adoption evidence
+   must identify the exact installed bytes.
