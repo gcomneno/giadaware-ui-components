@@ -4,9 +4,10 @@
 
 **Status:** Phase 1 documentation contract supporting Atelier-Kit
 [#374](https://github.com/gcomneno/atelier-kit/issues/374). Ownership and safety
-constraints below govern later work. Parser choice, profile details and public
-API shapes are proposals requiring verification. This document introduces no
-component, helper, export, dependency, artifact or consumer migration.
+constraints and the approved bounded profile below govern later work. Parser
+choice, remaining implementation details and public API adoption require
+verification. This documentation/fixture foundation introduces no runtime
+component, helper, export, dependency, package artifact or consumer migration.
 
 The inspected package exposes its public components through
 `giadaware-ui-components` and explicit CSS through
@@ -38,9 +39,10 @@ The consumer-side contract is documented in Atelier-Kit's
 The link identifies the companion document, not a claim that implementation
 or documentation has already merged.
 
-## Proposed profile and engine
+## Approved profile and candidate engine
 
-A bounded **CommonMark profile** is proposed. The initial useful target is:
+The approved reference is **CommonMark 0.31.2**, with a bounded profile rather
+than an unqualified parser-conformance claim. The syntax target includes:
 
 - strong/emphasis, including supported combined/nested emphasis;
 - inline code and links;
@@ -48,15 +50,27 @@ A bounded **CommonMark profile** is proposed. The initial useful target is:
 - headings, ordered/unordered lists and blockquotes;
 - fenced/indented code blocks and thematic breaks.
 
-This is a proposed profile, not a completed conformance decision. Verify the
-exact CommonMark baseline, rule set, soft/hard break behavior, heading semantics,
-URL handling and plain projection against fixtures before finalizing it. GFM
-extensions, tables, task lists, footnotes, automatic heading IDs, syntax
-highlighting and automatic linkification are not implicitly admitted. Image
-support and resource-loading policy also need explicit review; listing links
-does not authorize arbitrary external resources.
+The approved restrictions are:
 
-`markdown-it` is a **proposed dependency**, not an installed or selected engine.
+- No GFM extensions, tables, task lists, footnotes, automatic heading IDs or
+  automatic bare-URL linkification.
+- HTML-like input remains visible as harmless escaped text; it is not rendered
+  as HTML or silently discarded.
+- No rendered images or implicit resource requests. Image syntax projects its
+  alternative text in both rendered content and plain projection.
+- Links admit validated `http`, `https`, `mailto` and relative paths only.
+  Protocol-relative and unsafe/obfuscated destinations are rejected.
+- Fenced and indented code are supported without syntax highlighting. Fence
+  metadata is ignored, including language classes and attribute-like content.
+- Source whitespace is preserved before parsing. Rendering and plain projection
+  share parser/profile semantics. There is no public diagnostics API initially.
+
+Parser evidence, exact break/projection behavior and URL-policy edge cases remain
+acceptance gates in the [parser evaluation](markdown-parser-evaluation.md).
+The [fixture corpus](../../tests/fixtures/markdown-profile-cases.json) records only
+determined expectations; it is not proof of full conformance or security.
+
+`markdown-it` remains a **candidate**, not an installed or selected dependency.
 Later evaluation must verify current primary documentation, maintenance and
 security status, license, supported Node/browser toolchains, module/type
 exports, dependency and bundle costs, SSR behavior and the ability to enforce
@@ -73,9 +87,10 @@ The generic implementation must enforce all of the following:
 - Link/resource destinations pass a package-owned safe URL policy. Executable
   schemes such as `javascript:`, `vbscript:` and unsafe `data:` payloads cannot
   become active output. Encodings, entities, whitespace/control characters and
-  case variations require denial-path coverage. Exact admitted protocols and
-  relative/fragment URL behavior must be documented before implementation
-  acceptance.
+  case variations require denial-path coverage. The approved allowlist above
+  cannot be widened by parser defaults. URL normalization/validation order,
+  relative-path edge cases, fragment/query-only behavior and rejected-link
+  presentation must be documented and tested before implementation acceptance.
 - MDX, scripts, event handlers, arbitrary HTML/CSS and executable embeds are
   outside the feature. The API does not admit arbitrary parser plugins or
   consumer callbacks that emit unchecked HTML.
@@ -113,12 +128,13 @@ truncation, excerpt selection and escaping for the final output context.
 | Surface | Proposal | Required evidence before adoption |
 | --- | --- | --- |
 | Component | Export a generic Markdown renderer from the existing package root | Typed neutral API, safe output, SSR/hydration/a11y and graph/bundle checks |
-| Node helpers | Add helper-only `giadaware-ui-components/markdown` | Direct Node import, runtime/types resolution, no component/CSS/browser graph |
+| Node helper | Pure `markdownToPlainText(source: string): string` via proposed helper-only `giadaware-ui-components/markdown` | Shared parser/profile, direct Node import, runtime/types resolution, no component/CSS/browser graph |
 | Styles | Follow explicit CSS and documented neutral hook conventions | No automatic global theme, external assets or consumer-token dependencies |
 
 All Markdown exports above are **PROPOSED**, not implemented or finalized.
-Component/helper names, signatures, export conditions, internal paths and CSS
-hooks are deliberately not fixed here. Existing package exports remain the
+The helper signature above is the proposed API, not an implemented export.
+Component name/props, export conditions, internal paths and CSS hooks remain
+unresolved. Existing package exports remain the
 current public contract. The helper-only subpath would be an explicit,
 separately reviewed addition, not permission to expose internal visitor/Studio
 barrels. It must support feeds and other Node consumers without loading
@@ -153,8 +169,10 @@ verification; package availability alone does not fix the reported page.
 
 These requirements are pending work, not completed results:
 
-1. Confirm the parser/profile/dependency decision and public API against
-   primary documentation and executable syntax, whitespace and security cases.
+1. Complete the [parser evaluation](markdown-parser-evaluation.md): verify the
+   candidate engine against the approved profile using primary evidence,
+   resolve deferred expectations, extend and execute syntax/whitespace/security
+   cases, and review the dependency and public API decisions.
 2. Verify component semantics, responsive presentation, accessibility,
    deterministic SSR and hydration, including attempted presentation-hook
    bypasses and hostile source/URLs.

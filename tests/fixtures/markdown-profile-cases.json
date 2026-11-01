@@ -1,0 +1,98 @@
+[
+  {
+    "id": "emphasis-and-strong",
+    "source": "A *quiet* and **clear** word.",
+    "html": "<p>A <em>quiet</em> and <strong>clear</strong> word.</p>",
+    "text": "A quiet and clear word."
+  },
+  {
+    "id": "nested-emphasis",
+    "source": "**Strong with *emphasis* inside**",
+    "html": "<p><strong>Strong with <em>emphasis</em> inside</strong></p>",
+    "text": "Strong with emphasis inside"
+  },
+  {
+    "id": "heading-without-generated-id",
+    "source": "## A heading",
+    "html": "<h2>A heading</h2>",
+    "text": "A heading"
+  },
+  {
+    "id": "unordered-list-single-item",
+    "source": "- One item",
+    "html": "<ul><li>One item</li></ul>",
+    "text": "One item"
+  },
+  {
+    "id": "ordered-list-single-item",
+    "source": "1. One item",
+    "html": "<ol><li>One item</li></ol>",
+    "text": "One item"
+  },
+  {
+    "id": "inline-code-escaped-content",
+    "source": "Use `<b>& value</b>` here.",
+    "html": "<p>Use <code>&lt;b&gt;&amp; value&lt;/b&gt;</code> here.</p>",
+    "text": "Use <b>& value</b> here."
+  },
+  {
+    "id": "allowed-link-destinations",
+    "source": "[HTTP](http://example.test/a) [HTTPS](https://example.test/b) [Mail](mailto:reader@example.test) [Path](../guide)",
+    "html": "<p><a href=\"http://example.test/a\">HTTP</a> <a href=\"https://example.test/b\">HTTPS</a> <a href=\"mailto:reader@example.test\">Mail</a> <a href=\"../guide\">Path</a></p>",
+    "text": "HTTP HTTPS Mail Path"
+  },
+  {
+    "id": "bare-url-remains-text",
+    "source": "Visit https://example.test/guide today.",
+    "html": "<p>Visit https://example.test/guide today.</p>",
+    "text": "Visit https://example.test/guide today."
+  },
+  {
+    "id": "html-like-input-remains-visible",
+    "source": "See <b>bold</b> here.",
+    "html": "<p>See &lt;b&gt;bold&lt;/b&gt; here.</p>",
+    "text": "See <b>bold</b> here."
+  },
+  {
+    "id": "unsafe-html-destination-remains-text",
+    "source": "See <a href=\"javascript:alert(1)\">link</a> here.",
+    "html": "<p>See &lt;a href=&quot;javascript:alert(1)&quot;&gt;link&lt;/a&gt; here.</p>",
+    "text": "See <a href=\"javascript:alert(1)\">link</a> here."
+  },
+  {
+    "id": "image-alternative-without-resource",
+    "source": "Before ![A quiet lake](https://example.test/lake.png) after.",
+    "html": "<p>Before A quiet lake after.</p>",
+    "text": "Before A quiet lake after."
+  },
+  {
+    "id": "image-unsafe-destination-alternative",
+    "source": "![Safe alternative](javascript:alert)",
+    "html": "<p>Safe alternative</p>",
+    "text": "Safe alternative"
+  },
+  {
+    "id": "image-protocol-relative-alternative",
+    "source": "![Safe alternative](//example.test/image.png)",
+    "html": "<p>Safe alternative</p>",
+    "text": "Safe alternative"
+  },
+  {
+    "id": "unicode-and-entities",
+    "source": "Caffè — 東京 👩🏽‍💻 &amp; &#x3C;",
+    "html": "<p>Caffè — 東京 👩🏽‍💻 &amp; &lt;</p>",
+    "text": "Caffè — 東京 👩🏽‍💻 & <"
+  },
+  {
+    "id": "surrounding-blank-lines",
+    "source": "\n\nA word.\n\n",
+    "html": "<p>A word.</p>",
+    "text": "A word."
+  },
+  {
+    "id": "gfm-strikethrough-remains-text",
+    "source": "A ~~quiet~~ word.",
+    "html": "<p>A ~~quiet~~ word.</p>",
+    "text": "A ~~quiet~~ word."
+  }
+]
