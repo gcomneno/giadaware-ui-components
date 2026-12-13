@@ -193,3 +193,7 @@ Preserva:
 - divieto di pubblicazione su registry.
 
 Il workflow e' esclusivamente manuale e non trasforma merge o push in release.
+
+## Revisione del branch principale
+
+Presenta le modifiche a `main` tramite pull request e attendi il superamento di **Validate package**. Il workflow di release viene avviato manualmente dal commit di `main` già revisionato: crea un tag e una GitHub Release senza inviare commit a `main`. Se la CI manca o fallisce, correggi il controllo prima di integrare la PR, senza aggirarlo.
