@@ -185,3 +185,7 @@ It preserves:
 - the registry-publication prohibition.
 
 The workflow is manual-only and does not turn merges or pushes into releases.
+
+## Default-branch review
+
+Submit changes targeting `main` as pull requests and wait for **Validate package** to pass. The release workflow is manually dispatched from the reviewed `main` commit; it creates a tag and a GitHub Release without pushing a commit to `main`. If CI is missing or fails, fix the check before merging rather than bypassing it.
