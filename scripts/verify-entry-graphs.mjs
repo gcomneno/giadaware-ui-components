@@ -189,6 +189,26 @@ function resolveRelativeImport(fromPath, specifier) {
 	return null;
 }
 
+function verifyMarkdownHelper(directory, extension) {
+	const entry = join(directory, 'markdown.' + extension);
+	const profile = join(directory, 'internal', 'markdown-profile.' + extension);
+	if (!existsSync(entry) || !existsSync(profile)) {
+		fail('Missing Markdown entry or private profile');
+		return;
+	}
+	const imports = moduleSpecifiers(entry);
+	if (imports.length !== 1 || resolveRelativeImport(entry, imports[0]) !== profile) {
+		fail('Markdown helper must depend on its private profile only');
+	}
+	const external = new Set(['mdast-util-from-markdown', 'mdast']);
+	if (moduleSpecifiers(profile).some((specifier) => !external.has(specifier))) {
+		fail('Markdown profile must not depend on Svelte, styles, or consumer modules');
+	}
+}
+
+verifyMarkdownHelper(sourceRoot, 'ts');
+verifyMarkdownHelper(distRoot, 'js');
+
 function verifyGraph(directory, label) {
 	const files = collectFiles(
 		directory,
