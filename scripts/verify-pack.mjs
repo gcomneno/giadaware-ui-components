@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import {
 	access,
+	appendFile,
 	mkdir,
 	mkdtemp,
 	readFile,
@@ -99,6 +100,8 @@ try {
 		'THIRD_PARTY_NOTICES.md',
 		'dist/FormStatus.svelte',
 		'dist/FormStatus.svelte.d.ts',
+		'dist/Markdown.svelte',
+		'dist/Markdown.svelte.d.ts',
 		'dist/SocialIcon.svelte',
 		'dist/SocialIcon.svelte.d.ts',
 		'dist/SocialLink.svelte',
@@ -113,6 +116,10 @@ try {
 		'dist/internal/FormStatusPresentation.svelte.d.ts',
 		'dist/internal/form-status.d.ts',
 		'dist/internal/form-status.js',
+		'dist/internal/markdown-profile.d.ts',
+		'dist/internal/markdown-profile.js',
+		'dist/markdown.d.ts',
+		'dist/markdown.js',
 		'dist/social-icon-paths.d.ts',
 		'dist/social-icon-paths.js',
 		'dist/social-icon-runtime.d.ts',
@@ -448,7 +455,7 @@ try {
 			"\tthrow new Error('StatusNotice packed-consumer SSR rendering is incorrect.');",
 			'}',
 			'',
-			"const expectedRootKeys = ['Accordion', 'AccordionItem', 'AsyncOperationPanel', 'Button', 'Checkbox', 'Combobox', 'Dialog', 'Disclosure', 'EditableList', 'EditableListRow', 'FieldDescription', 'FieldError', 'FieldLabel', 'FormActions', 'FormStatus', 'IconButton', 'ImageAttachmentControl', 'ImageFocalPointControl', 'ImageLightbox', 'MenuButton', 'MenuItem', 'MenuSeparator', 'NavList', 'PageIntro', 'Pagination', 'Panel', 'Radio', 'RelationshipGraph', 'ReorderActions', 'ReorderAnnouncement', 'SOCIAL_ICON_IDS', 'Select', 'SocialIcon', 'SocialLink', 'StatusNotice', 'Surface', 'Tab', 'TabList', 'TabPanel', 'Table', 'TableBody', 'TableCaption', 'TableCell', 'TableHead', 'TableHeaderCell', 'TableRow', 'Tabs', 'TextInput', 'Textarea', 'Tooltip'].sort();",
+			"const expectedRootKeys = ['Accordion', 'AccordionItem', 'AsyncOperationPanel', 'Button', 'Checkbox', 'Combobox', 'Dialog', 'Disclosure', 'EditableList', 'EditableListRow', 'FieldDescription', 'FieldError', 'FieldLabel', 'FormActions', 'FormStatus', 'IconButton', 'ImageAttachmentControl', 'ImageFocalPointControl', 'ImageLightbox', 'Markdown', 'MenuButton', 'MenuItem', 'MenuSeparator', 'NavList', 'PageIntro', 'Pagination', 'Panel', 'Radio', 'RelationshipGraph', 'ReorderActions', 'ReorderAnnouncement', 'SOCIAL_ICON_IDS', 'Select', 'SocialIcon', 'SocialLink', 'StatusNotice', 'Surface', 'Tab', 'TabList', 'TabPanel', 'Table', 'TableBody', 'TableCaption', 'TableCell', 'TableHead', 'TableHeaderCell', 'TableRow', 'Tabs', 'TextInput', 'Textarea', 'Tooltip'].sort();",
 			'',
 			'if (JSON.stringify(Object.keys(root).sort()) !== JSON.stringify(expectedRootKeys)) {',
 			"\tthrow new Error('Root runtime exports are incorrect.');",
@@ -459,6 +466,11 @@ try {
 			"const packedSummary = createRawSnippet(() => ({ render: () => '<span>Packed summary</span>' }));",
 			"const packedOption = createRawSnippet(() => ({ render: () => '<option value=\"alpha\">Alpha</option>' }));",
 			"const packedTrigger = createRawSnippet(() => ({ render: () => '<button type=\"button\">Packed trigger</button>' }));",
+			'',
+			"const packedMarkdown = render(root.Markdown, { props: { source: '## Packed Markdown ![shown](/ignored.png)' } }).body;",
+			"if (!packedMarkdown.includes('<h2>') || !packedMarkdown.includes('Packed Markdown') || !packedMarkdown.includes('shown') || packedMarkdown.includes('<img') || packedMarkdown.includes('/ignored.png')) {",
+			"	throw new Error('Markdown packed-consumer SSR rendering is incorrect.');",
+			'}',
 			'',
 			'const expansionMarkup = [',
 			"\trender(root.TextInput, { props: { value: 'Packed input' } }).body,",
@@ -1465,6 +1477,34 @@ try {
 		],
 		consumerDirectory,
 		true
+	);
+
+	await writeFile(
+		join(consumerDirectory, 'markdown.mjs'),
+		[
+			"import assert from 'node:assert/strict';",
+			"import * as markdown from 'giadaware-ui-components/markdown';",
+			"assert.equal(typeof globalThis.document, 'undefined');",
+			"assert.deepEqual(Object.keys(markdown), ['markdownToPlainText']);",
+			"assert.equal(markdown.markdownToPlainText('## Caffè &amp; **test**'), 'Caffè & test');",
+			"assert.equal(markdown.markdownToPlainText('![alt](/image.png)'), 'alt');"
+		].join('\n')
+	);
+	run('node', ['markdown.mjs'], consumerDirectory);
+	await appendFile(
+		join(consumerDirectory, 'nodenext.ts'),
+		[
+			'',
+			"import { Markdown } from 'giadaware-ui-components';",
+			"import { markdownToPlainText } from 'giadaware-ui-components/markdown';",
+			"const markdownResult: string = markdownToPlainText('test');",
+			"void Markdown; void markdownResult;",
+			'// @ts-expect-error The helper accepts only Markdown source.',
+			'markdownToPlainText(42);',
+			'// @ts-expect-error The root does not expose the Node helper.',
+			"import { markdownToPlainText as invalidRootImport } from 'giadaware-ui-components';",
+			''
+		].join('\n')
 	);
 
 	const dependencyTreeResult = run(

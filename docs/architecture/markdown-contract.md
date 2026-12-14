@@ -16,6 +16,13 @@ export exists in this baseline. Internal visitor and Studio groupings do not
 create public subpaths. The historical first two-component trial does not
 describe the full current component set.
 
+**Implementation candidate:** the isolated package change adds
+`Markdown` at the package root (required `source: string` only) and the
+pure `markdownToPlainText` helper at `giadaware-ui-components/markdown`.
+The historical foundation and gates below still describe the acceptance
+boundary. A candidate is not a consumer adoption or published artifact;
+see the [implementation candidate checkpoint](markdown-parser-evaluation.md#implementation-candidate-checkpoint).
+
 ## Responsibility and dependency direction
 
 Giada UI owns safe generic Markdown rendering and the corresponding plain-text

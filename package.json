@@ -46,7 +46,11 @@
 			"svelte": "./dist/index.js",
 			"default": "./dist/index.js"
 		},
-		"./styles.css": "./dist/styles.css"
+		"./styles.css": "./dist/styles.css",
+		"./markdown": {
+			"types": "./dist/markdown.d.ts",
+			"default": "./dist/markdown.js"
+		}
 	},
 	"peerDependencies": {
 		"svelte": "^5.0.0"
@@ -76,6 +80,7 @@
 		"node": "^20.19.0 || >=22.12.0"
 	},
 	"dependencies": {
-		"esm-env": "1.2.2"
+		"esm-env": "1.2.2",
+		"mdast-util-from-markdown": "2.1.0"
 	}
 }

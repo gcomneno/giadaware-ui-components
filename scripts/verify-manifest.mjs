@@ -1439,12 +1439,20 @@ requireValue(
 	'validate must include packed-consumer verification'
 );
 
-const expectedExports = ['.', './styles.css'];
+const expectedExports = ['.', './styles.css', './markdown'];
 
 requireValue(
 	JSON.stringify(Object.keys(manifest.exports ?? {})) ===
 		JSON.stringify(expectedExports),
 	'export map does not match the approved contract'
+);
+
+requireValue(
+	JSON.stringify(manifest.exports?.['./markdown']) === JSON.stringify({
+		types: './dist/markdown.d.ts',
+		default: './dist/markdown.js'
+	}),
+	'Markdown helper must expose only its own runtime and types'
 );
 
 for (const entry of ['.']) {

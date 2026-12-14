@@ -142,3 +142,36 @@ is approved; do not encode one candidate's defaults as the contract.
 Resolution requires reviewed expectations plus candidate evidence, not an
 assumption based on whichever parser is tried first. The approved ownership and
 security boundaries remain mandatory while these choices are open.
+
+## Implementation candidate checkpoint
+
+The isolated package candidate uses `mdast-util-from-markdown@2.1.0`
+(MIT, distributed with its license) and the resolved micromark dependency in
+the lockfile. Upstream implementation and package export evidence:
+[mdast source](https://github.com/syntax-tree/mdast-util-from-markdown/tree/2.1.0)
+and [npm package manifest](https://registry.npmjs.org/mdast-util-from-markdown/2.1.0).
+No syntax extensions are passed to the parser. The package-owned
+`internal/markdown-profile` maps its tree to fixed semantic nodes. No raw HTML
+insertion or user-provided snippets, attributes, plugins or render hooks are
+available. The helper does not import Svelte or any consumer modules.
+
+Candidate policies: soft line endings retain a newline; hard breaks render
+a break and project one newline. Block and list-item transitions delimit
+readable text; only the final synthesized boundary is removed. Code content
+whitespace is retained, no metadata is output; rejected links use their label
+only; references are resolved from the first definition. Image output is
+alternative text only. Link destinations permit fragments and queries as
+relative references, but reject empty destinations, whitespace and control
+characters, backslashes, network-path references, malformed percent escapes,
+non-allowlisted schemes, and ambiguous percent-decoded delimiters/schemes.
+Named/numeric entities are interpreted by the parser before these checks.
+Validation examines the emitted candidate and successively percent-decoded
+ASCII forms for up to eight layers; exceeding that bound fails closed. This
+conservative policy also rejects some legal encoded whitespace paths rather
+than allowing encoded control or whitespace bypasses.
+
+The focused package checks do not claim independent CommonMark conformance,
+security across all malformed or resource-heavy inputs, or verification on all
+supported Node versions. The release/adoption gates remain separate. No
+Atelier-Kit or Club records, dependencies or site files are changed by this
+candidate.
